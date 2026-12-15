@@ -14,7 +14,7 @@ Inspired by repetitive PC setup, maintenance, and troubleshooting workflows from
 
 ## Roadmap
 - [x] Disk space health check (`Get-DiskHealth`)
-- [ ] Physical disk SMART status & System/RAM summary
+- [X] Physical disk SMART status & System/RAM summary
 - [ ] Network & DNS diagnostics + Fast DNS switcher with rollback
 - [ ] Automated provisioning (`winget` app setup + missing driver Hardware ID lookup)
 - [ ] HTML health report generator
