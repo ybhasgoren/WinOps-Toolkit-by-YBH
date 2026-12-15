@@ -25,4 +25,35 @@ function Get-DiskHealth{
     }
     return $results
 }
+
+function Get-SystemSummary{
+    [int]$WarningPercent = 80
+    [int]$CriticalPercent = 90
+    $os = Get-CimInstance Win32_OperatingSystem
+    $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+
+    $totalRAM = ($os.TotalVisibleMemorySize * 1KB) / 1GB
+    $freeRAM = ($os.FreePhysicalMemory * 1KB) / 1GB
+    $usedRAM = $totalRAM - $freeRAM
+    $ramUsedPercent = ($usedRAM / $totalRAM) * 100
+
+     if($ramUsedPercent -ge $CriticalPercent) {$status= "CRITICAL"}
+       elseif($ramUsedPercent -ge $WarningPercent) {$status= "WARNING"}
+       else {$status= "OK"}
+
+    $uptime = (Get-Date) - $os.LastBootUpTime
+    $uptimeText = "$($uptime.Days)d $($uptime.Hours)h $($uptime.Minutes)m"
+    
+    return [PSCustomObject]@{
+        ComputerName = $os.CSName
+        OS = $os.Caption
+        CPU = $cpu.Name.Trim()
+        TotalRAM_GB = [math]::Round($totalRAM,2)
+        FreeRAM_GB = [math]::Round($freeRAM,2)
+        'RAMUsed (%)' = [math]::Round($ramUsedPercent,2)
+        Uptime = $uptimeText
+        RAMStatus = $status
+    }
+
+}   Get-SystemSummary | Format-List
 Get-DiskHealth | Format-Table -AutoSize
