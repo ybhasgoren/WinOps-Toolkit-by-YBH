@@ -54,6 +54,63 @@ function Get-SystemSummary{
         Uptime = $uptimeText
         RAMStatus = $status
     }
+    
 
-}   Get-SystemSummary | Format-List
+
+}  
+
+function Get-PhysicalDiskHealth {
+    $disks = Get-PhysicalDisk
+    $results = foreach ($disk in $disks){
+        [PSCustomObject]@{
+            Model = $disk.FriendlyName
+            Type = $disk.MediaType
+            Bus = $disk.BusType
+            SizeGB = [math]::Round(($disk.Size/1GB),2)
+            Health = $disk.HealthStatus
+            Status = $disk.OperationalStatus
+        }
+    }   
+    return $results
+    
+}
+
+function Get-CriticalEvents {
+   param(
+    [int]$Hours = 24,
+    [int]$MaxEvents = 15
+   )
+   $since =(Get-Date).AddHours(-$Hours)
+
+   try {
+    $events = Get-WinEvent -FilterHashtable @{
+        LogName = @("System", "Application")
+        Level = @(1,2)
+        StartTime = $since
+    } -MaxEvents $MaxEvents -ErrorAction Stop
+   }
+   catch {
+        Write-Host "No Critical/Error events found in the last $Hours hours." -ForegroundColor Green
+        return
+   }
+   $results = foreach ($e in $events) {
+    $msg = "No message"
+    if($e.Message){ $msg = ( $e.Message -replace "\r?\n", " ").Trim()}
+    if($msg.Length -gt 80) { $msg = $msg.Substring(0,80)+ "..."}
+
+    [PSCustomObject]@{
+        Time = $e.TimeCreated.ToString("yyyy-MM-dd HH:mm")
+        Log = $e.LogName
+        Level = $e.LevelDisplayName
+        Source = $e.ProviderName
+        EventID = $e.Id
+        Message = $msg
+
+    }
+
+   }
+   return $results
+}
+
+Get-SystemSummary | Format-List
 Get-DiskHealth | Format-Table -AutoSize
