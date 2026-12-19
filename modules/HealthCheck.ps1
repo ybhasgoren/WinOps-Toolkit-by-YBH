@@ -181,7 +181,7 @@ function Export-HealthReport {
     $html = $html -replace '<td>FAILED</td>',   '<td><span class="badge crit">FAILED</span></td>'
 
 $reportDir = Join-Path $PSScriptRoot "..\reports"
-if (-not (Test-Path $reportDir)) { New-ıtem -ItemType Directory -Path $reportDir | Out-Null }
+if (-not (Test-Path $reportDir)) { New-Item -ItemType Directory -Path $reportDir | Out-Null }
 $stamp = Get-Date -Format "yyyyMMdd-HHmm"
 $reportPath = Join-Path $reportDir "HealthReport-$env:COMPUTERNAME-$stamp.html"
 
