@@ -7,7 +7,7 @@ $mode = if (Test-IsAdmin) { "ADMIN" } else { "STANDARD USER" }
 do {
     Clear-Host
     Write-Host "==============================================" -ForegroundColor Cyan
-    Write-Host "         WinOps-Toolkit-by-YBH (v1.0.1)         " -ForegroundColor Cyan
+    Write-Host "         WinOps-Toolkit-by-YBH (v1.0.2)         " -ForegroundColor Cyan
     Write-Host "  Host: $env:COMPUTERNAME | Mode: $mode"       -ForegroundColor DarkGray
     Write-Host "==============================================" -ForegroundColor Cyan
     Write-Host "[1]  Export Full HTML Health Report"
